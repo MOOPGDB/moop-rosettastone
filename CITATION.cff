@@ -1,0 +1,22 @@
+cff-version: 1.2.0
+message: "If you use moop-rosettastone, please cite it using the metadata below."
+type: software
+title: "moop-rosettastone: map gene sets and sequence sets onto reference gene models"
+abstract: >-
+  Maps a species' gene sets and other sequence sets (transcriptome
+  assemblies, ESTs, older gene models, microarray probes) onto the gene
+  models of one or more reference genomes, and builds MOOP's crosswalk so a
+  search for any of those IDs finds the gene. Part of MOOP, the
+  Multi-Organism Omics Platform.
+authors:
+  - given-names: "Sofia M. C."
+    family-names: Robb
+    orcid: "https://orcid.org/0000-0002-3528-5267"
+    affiliation: "Stowers Institute for Medical Research"
+repository-code: "https://github.com/MOOPGDB/moop-rosettastone"
+license: MIT
+keywords:
+  - gene ID mapping
+  - genome annotation
+  - crosswalk
+  - MOOP
