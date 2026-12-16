@@ -7,9 +7,9 @@
 #SBATCH --time=2-00:00:00
 # Run the RosettaStone mapping pipeline for one species, then build its MOOP crosswalk.
 #
-#   run_pipeline.sh -c rosettastone.conf --plan          show what would be mapped, and exit
-#   run_pipeline.sh -c rosettastone.conf [-s STEPS] [set ...]
-#   submit_slurm.sh -c rosettastone.conf                 the same on SLURM, one job per set
+#   run_pipeline.sh [-c rosettastone.conf] --plan          show what would be mapped, and exit
+#   run_pipeline.sh [-c rosettastone.conf] [-s STEPS] [set ...]
+#   submit_slurm.sh [-c rosettastone.conf]                 the same on SLURM, one job per set
 #
 #   -s STEPS   comma-separated steps to run (default: all, in order):
 #              01  prepare references        02  align query sets        02a align probe sets
@@ -28,11 +28,12 @@ if [ ! -f "$PIPELINE_DIR/scripts/lib.sh" ] && [ -f "${SLURM_SUBMIT_DIR:-}/script
     PIPELINE_DIR=$SLURM_SUBMIT_DIR
 fi
 source "$PIPELINE_DIR/scripts/lib.sh"
+want_help "$@" && { sed -n '8,/^set -/p' "$0" | sed '$d; s/^# \{0,1\}//' >&2; exit 0; }
+find_conf rosettastone.conf "$@"; set -- "${ARGS[@]}"     # -c/--conf FILE, else ./rosettastone.conf; sets CONF
 
-CONF=; STEPS=01,02,02a,03,04,05,06,crosswalk; SETS=(); PLAN=
+STEPS=01,02,02a,03,04,05,06,crosswalk; SETS=(); PLAN=
 while [ $# -gt 0 ]; do
     case $1 in
-        -c) CONF=$2; shift 2 ;;
         -s) STEPS=$2; shift 2 ;;
         --plan) PLAN=1; shift ;;
         -h|--help) sed -n '8,/^set -/p' "$0" | sed '$d; s/^# \{0,1\}//' >&2; exit 0 ;;
@@ -40,8 +41,6 @@ while [ $# -gt 0 ]; do
         *) SETS+=("$1"); shift ;;
     esac
 done
-[ -n "$CONF" ] || die "usage: run_pipeline.sh -c rosettastone.conf [--plan] [-s STEPS] [set ...]"
-CONF=$(cd "$(dirname "$CONF")" && pwd)/$(basename "$CONF")
 load_config "$CONF"
 if [ -n "$PLAN" ]; then print_plan; exit 0; fi
 for s in "${SETS[@]}"; do

@@ -1,7 +1,7 @@
 #!/bin/bash
 # Step 05: build the alias table: other names people use for the mapped sequences.
 #
-#   05_make_aliases.sh -c rosettastone.conf
+#   05_make_aliases.sh [-c rosettastone.conf]
 #
 # Writes $OUT_DIR/aliases/aliases.txt
 #          alias  accession  source  type
@@ -10,7 +10,7 @@
 #
 # Aliases come from:
 #   ALIAS_RULES   optional bash file of organism-specific rules that derive aliases from the
-#                 FASTA headers (see examples/). It is sourced with these helpers available:
+#                 FASTA headers (see templates/alias_rules.sh.example). It is sourced with these helpers available:
 #                   rule NAME INPUT...  start $AL/rules/NAME.txt; false (with a warning) if no
 #                                       INPUT is readable. The readable INPUTs are in $IN.
 #                   heads               the ">" header lines of $IN

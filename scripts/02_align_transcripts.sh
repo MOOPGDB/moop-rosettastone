@@ -2,7 +2,7 @@
 # Step 02: align each query set to every reference genome (minimap2, spliced, guided by the
 # reference junctions) and convert the alignments to sorted GFF.
 #
-#   02_align_transcripts.sh -c rosettastone.conf [set ...]
+#   02_align_transcripts.sh [-c rosettastone.conf] [set ...]
 #
 # Reads  every query set (datastore gene sets' transcript.nt.fa and cds.nt.fa, QUERY_DIR/<set>.nt),
 #        $OUT_DIR/refdb/<ref>/ (step 01)

@@ -1,0 +1,10 @@
+{
+ "pattern": "/^contig\\d+$/i",
+ "assemblies": {
+  "assembly_a": ["set_x", "set_y"],
+  "assembly_b": ["probe_set_1"]
+ },
+ "papers": {
+  "12345678": "assembly_a"
+ }
+}

@@ -1,7 +1,7 @@
 #!/bin/bash
 # Step 06: JBrowse tracks of the RosettaStone alignments, plus rows for the track sheet.
 #
-#   06_make_tracks.sh -c rosettastone.conf
+#   06_make_tracks.sh [-c rosettastone.conf]
 #
 # Reads  $OUT_DIR/alignments/<ref>/<set>.sam (step 02, whole transcripts, primary alignment each)
 #        $OUT_DIR/probe_alignments/<ref>/<set>.psl (step 02a, every pblat hit >= 95% identity)
@@ -12,12 +12,12 @@
 #
 # Sets left out per reference: a MOOP gene set on the reference's own assembly (it has its own gene
 # track there). Everything else is kept: other assemblies' gene sets, transcriptomes, ESTs, probes.
-# Config (all optional):
+# Config (TRACK_URL_BASE and TRACK_SERVER are required, the rest optional):
 #   TRACK_CATEGORY   sheet CATEGORY       default "RosettaStone Mapping"
 #   TRACK_ACCESS     sheet ACCESS         default ADMIN (Sofia changes it when the tracks may be seen)
-#   TRACK_ANALYST    sheet analyst        default SMR
-#   TRACK_URL_BASE   TRACK_PATH prefix    default https://tracks.stowers.org:8080/moop/data/tracks
-#   TRACK_SERVER     rsync destination    default tracks:/var/www/privatehtml/moop/data/tracks
+#   TRACK_ANALYST    sheet analyst        default empty
+#   TRACK_URL_BASE   TRACK_PATH prefix, the URL of the tracks folder on the tracks server
+#   TRACK_SERVER     rsync destination, host:/path of that folder
 #   TRACK_MODULES    modules for bgzip/tabix when not on PATH   default htslib/1.23.1
 # Methods: README.md "Tracks (step 06)".
 set -euo pipefail
@@ -34,9 +34,9 @@ need python3 bgzip tabix
 ORG=${CROSSWALK_ORGANISM:-$(basename "$SPECIES_DIR")}
 CATEGORY=${TRACK_CATEGORY:-RosettaStone Mapping}
 ACCESS=${TRACK_ACCESS:-ADMIN}
-ANALYST=${TRACK_ANALYST:-SMR}
-URL_BASE=${TRACK_URL_BASE:-https://tracks.stowers.org:8080/moop/data/tracks}
-SERVER=${TRACK_SERVER:-tracks:/var/www/privatehtml/moop/data/tracks}
+ANALYST=${TRACK_ANALYST:-}
+URL_BASE=${TRACK_URL_BASE:-}; [ -n "$URL_BASE" ] || die "set TRACK_URL_BASE in $CONF (see rosettastone.conf.example)"
+SERVER=${TRACK_SERVER:-};     [ -n "$SERVER" ]   || die "set TRACK_SERVER in $CONF (see rosettastone.conf.example)"
 CONV=$RS_HOME/scripts/alignments_to_track_gff3.py
 T=$OUT_DIR/tracks
 MONTH=$(date '+%Y-%B')

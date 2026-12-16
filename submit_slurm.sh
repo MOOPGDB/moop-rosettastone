@@ -1,7 +1,7 @@
 #!/bin/bash
 # Submit the RosettaStone pipeline for one species to SLURM, one array task per set to map.
 #
-#   submit_slurm.sh -c rosettastone.conf [options] [set ...]
+#   submit_slurm.sh [-c rosettastone.conf] [options] [set ...]
 #
 #   1. step 01                      one job (prepares every reference)
 #   2. steps 02, 02a, 03            an array: one task per query/probe set, all references
@@ -22,11 +22,12 @@
 set -euo pipefail
 PIPELINE_DIR=$(cd "$(dirname "$0")" && pwd)
 source "$PIPELINE_DIR/scripts/lib.sh"
+want_help "$@" && { sed -n '2,/^set -/p' "$0" | sed '$d; s/^# \{0,1\}//' >&2; exit 0; }
+find_conf rosettastone.conf "$@"; set -- "${ARGS[@]}"     # -c/--conf FILE, else ./rosettastone.conf; sets CONF
 
-CONF=; CPUS=16; MEM=64gb; TIME=1-00:00:00; PART=; MAXPAR=; DRY=; SETS=()
+CPUS=16; MEM=64gb; TIME=1-00:00:00; PART=; MAXPAR=; DRY=; SETS=()
 while [ $# -gt 0 ]; do
     case $1 in
-        -c) CONF=$2; shift 2 ;;
         --cpus) CPUS=$2; shift 2 ;;
         --mem) MEM=$2; shift 2 ;;
         --time) TIME=$2; shift 2 ;;
@@ -38,8 +39,6 @@ while [ $# -gt 0 ]; do
         *) SETS+=("$1"); shift ;;
     esac
 done
-[ -n "$CONF" ] || die "usage: submit_slurm.sh -c rosettastone.conf [options] [set ...]"
-CONF=$(cd "$(dirname "$CONF")" && pwd)/$(basename "$CONF")
 load_config "$CONF"
 [ -n "$DRY" ] || need sbatch
 

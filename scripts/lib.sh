@@ -2,6 +2,9 @@
 
 RS_HOME=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 NAME_RE='^[A-Za-z0-9_.-]+$'
+# find_conf: the settings-file lookup shared by every MOOP tool repo (-c/--conf FILE, else ./rosettastone.conf)
+# shellcheck disable=SC1091
+source "$RS_HOME/lib/conf.sh"
 
 die()  { echo "ERROR: $*" >&2; exit 1; }
 log()  { echo "[$(date '+%F %T')] $*" >&2; }
@@ -10,7 +13,7 @@ log()  { echo "[$(date '+%F %T')] $*" >&2; }
 # references and the sets to map (datastore + folders).
 read_config() {
     local conf=$1 key
-    [ -n "$conf" ] || die "no config file given (-c <file>); see rosettastone.conf.example"
+    [ -n "$conf" ] || die "no settings file given (-c FILE); see rosettastone.conf.example"
     [ -r "$conf" ] || die "cannot read config $conf"
     local -A env_val=()
     for key in $(sed -n 's/^[[:space:]]*\([A-Z0-9_]*\)=.*/\1/p' "$conf"); do
@@ -297,15 +300,23 @@ uptodate() {
 
 # parse_common_args "$@": sets CONF and SETS (the remaining arguments: limit to these sets)
 parse_common_args() {
-    CONF=${RS_CONF:-}; SETS=()
-    while [ $# -gt 0 ]; do
-        case $1 in
-            -c) CONF=$2; shift 2 ;;
-            -h|--help) sed -n '2,/^set -/p' "$0" | sed '$d; s/^# \{0,1\}//' >&2; exit 0 ;;
-            -*) die "unknown option $1" ;;
-            *) SETS+=("$1"); shift ;;
+    want_help "$@" && { sed -n '2,/^set -/p' "$0" | sed '$d; s/^# \{0,1\}//' >&2; exit 0; }
+    find_conf rosettastone.conf "$@"
+    SETS=()
+    local a
+    for a in "${ARGS[@]}"; do
+        case $a in
+            -*) die "unknown option $a" ;;
+            *) SETS+=("$a") ;;
         esac
     done
+}
+
+# want_help ARGS...: true if -h or --help is among the arguments (checked before the settings lookup)
+want_help() {
+    local a
+    for a in "$@"; do case $a in -h|--help) return 0 ;; esac; done
+    return 1
 }
 
 # wanted SET: true if no sets were named on the command line, or SET was named

@@ -2,7 +2,7 @@
 # Step 02a: align probe sets (e.g. microarray probes: short, unspliced) to every reference
 # genome with pblat at >=95% identity.
 #
-#   02a_align_probes.sh -c rosettastone.conf [set ...]
+#   02a_align_probes.sh [-c rosettastone.conf] [set ...]
 #
 # Reads  $PROBE_DIR/<set>.nt, $OUT_DIR/refdb/<ref>/genome.fa (step 01)
 # Writes $OUT_DIR/probe_alignments/<ref>/<set>.psl and <set>.bed

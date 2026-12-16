@@ -1,0 +1,21 @@
+# Alias rules for one organism: copy next to your rosettastone.conf, rename (e.g. <Org>.alias_rules.sh),
+# edit, and point ALIAS_RULES at it. Sourced by step 05 (scripts/05_make_aliases.sh), which provides:
+#   rule NAME INPUT...   start $AL/rules/NAME.txt; false (with a warning) if no INPUT is readable;
+#                        the readable INPUTs are in $IN
+#   heads                the ">" header lines of $IN
+# Each rule appends alias<TAB>accession<TAB>source<TAB>type lines to $AL/rules/NAME.txt.
+# Every config value (QUERY_DIR, PROBE_DIR, ...) is visible here.
+
+Q=$QUERY_DIR
+
+# Accessions without the version: AB123456 = AB123456.1
+if rule accession_no_version "$Q/my_ncbi_set.nt"; then
+    heads | perl -p -e 's/>(.+?)\.(\d+)\s.*/$1\t$1.$2\tmy_ncbi_set\tno_version/' \
+        | sort -u >> "$AL/rules/accession_no_version.txt"
+fi
+
+# Transcript IDs without a set prefix: myset_isotig1 -> isotig1
+if rule drop_set_prefix "$Q/myset.nt"; then
+    heads | perl -p -e 's/>myset_(\S+).*/$1\tmyset_$1\tmyset\tdrop_prefix/' \
+        | sort -u >> "$AL/rules/drop_set_prefix.txt"
+fi

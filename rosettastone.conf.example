@@ -1,9 +1,9 @@
 # RosettaStone configuration (one species). Copy to rosettastone.conf (git-ignored) and edit;
-# a worked example is examples/schmidtea_mediterranea/rosettastone.conf.
+# keep it in your working folder, not in this repository.
 # Bash syntax: KEY=value with no spaces around "="; REFERENCES is a bash array. Every script
-# takes the file with -c. A value set in the environment wins over this file (not REFERENCES),
-# so one config can serve many species:
-#   SPECIES_DIR=/n/sci/SCI-004223-SBGENOMES/genomes/v2/Danio_rerio ./run_pipeline.sh -c rosettastone.conf --plan
+# takes the file with -c FILE (or --conf FILE), else reads ./rosettastone.conf. A value set in
+# the environment wins over this file (not REFERENCES), so one config can serve many species:
+#   SPECIES_DIR=/path/to/genomes/Danio_rerio ./run_pipeline.sh -c rosettastone.conf --plan
 # Names (references, hubs, sets) may contain only letters, digits, "_", "." and "-".
 # Check what a config resolves to with:  ./run_pipeline.sh -c rosettastone.conf --plan
 
@@ -11,7 +11,7 @@
 # SPECIES_DIR/<assembly>/genome.fa + SPECIES_DIR/<assembly>/<geneset>/{metadata.yaml, genes.gtf
 # or genes.gff, transcript.nt.fa, transcript2gene.txt}. List a species' gene sets with
 #   scripts/list_genesets.sh <SPECIES_DIR>
-SPECIES_DIR=/n/sci/SCI-004223-SBGENOMES/genomes/v2/My_species
+SPECIES_DIR=/path/to/genomes/My_species
 # Gene set(s) to map onto: "<assembly>/<geneset>" or just "<geneset>", space-separated.
 # SPECIES_DIR may also be a MOOP build folder (build_and_load_db/v2/data/<Species>): then gene sets,
 # names and transcript->gene pairs come from MOOP itself, every hub/source is named after its MOOP
@@ -48,7 +48,7 @@ UNSTRANDED_SETS=""
 
 # ================================================================ aliases (step 05)
 # Optional bash file of rules that derive other names from the FASTA headers
-# (see scripts/05_make_aliases.sh and examples/*/alias_rules.sh).
+# (see scripts/05_make_aliases.sh and templates/alias_rules.sh.example).
 ALIAS_RULES=
 # Space-separated list of ready-made alias tables: alias<TAB>accession<TAB>set<TAB>type
 ALIAS_TABLES=""
@@ -68,7 +68,7 @@ CROSSWALK_OUT=             # empty = $OUT_DIR/crosswalk/crosswalk.sqlite
 # CROSSWALK_SOURCES: tab-separated source<TAB>label<TAB>[ids] -- a label per source, and an ids type
 # (genes|transcripts|proteins|probes|other) only where the worked-out one is wrong (e.g. a transfer hub of
 # transcripts). Empty = default labels. CROSSWALK_AMBIGUOUS_IDS: optional JSON copied to meta 'ambiguous_ids'
-# (examples/schmidtea_mediterranea/ambiguous_ids.json).
+# (templates/ambiguous_ids.json.example; sources: templates/sources.tsv.example).
 CROSSWALK_SOURCES=
 CROSSWALK_AMBIGUOUS_IDS=
 # CROSSWALK_POST_BUILD: optional command run on the new crosswalk.sqlite (given as its last argument) before the
@@ -94,3 +94,8 @@ ALIGN_MIN_IDENTITY=0
 THREADS=16                 # submit_slurm.sh sets this from --cpus
 # Loaded with "module load" when the module command exists; empty = use what is on PATH.
 MODULES="minimap2/2.26 gffread/0.12.7 pblat/2.5.1 bedops/2.4.40 bedtools/2.30.0"
+
+# ================================================================ tracks (step 06)
+TRACK_URL_BASE=https://tracks.example.org/moop/data/tracks   # URL of the tracks folder (TRACK_PATH prefix)
+TRACK_SERVER=tracks-host:/path/to/moop/data/tracks           # rsync destination of that folder
+TRACK_ANALYST=                                               # track sheet "analyst" column

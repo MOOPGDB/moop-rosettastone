@@ -1,8 +1,8 @@
 #!/bin/bash
 # List the gene sets of a species in the genomes datastore, to choose references from.
 #
-#   list_genesets.sh /n/sci/SCI-004223-SBGENOMES/genomes/v2/Schmidtea_mediterranea
-#   list_genesets.sh /n/sci/SCI-004223-SBGENOMES/genomes/v2      # every species
+#   list_genesets.sh /path/to/genomes/Schmidtea_mediterranea
+#   list_genesets.sh /path/to/genomes      # every species
 #
 # Prints assembly/geneset, whether metadata.yaml says active: true, whether the genome is real
 # or a placeholder made of the transcripts (those cannot be references), transcripts and genes.

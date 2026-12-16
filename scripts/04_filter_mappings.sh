@@ -1,7 +1,7 @@
 #!/bin/bash
 # Step 04: combine the per-set overlaps into one mapping table per reference.
 #
-#   04_filter_mappings.sh -c rosettastone.conf
+#   04_filter_mappings.sh [-c rosettastone.conf]
 #
 # Reads  $OUT_DIR/mappings/<ref>/*.overlaps.txt (step 03), for the sets now configured
 #        (results for sets you have removed are left out)

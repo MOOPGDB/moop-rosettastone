@@ -11,13 +11,38 @@ reference's CDS: UTRs never link two genes. Non-coding transcripts, and referenc
 no CDS, are dropped: they are not in the crosswalk at all. (Probes are the one exception: they
 are matched to exons.) See "Coding sequence only" below for why.
 
-Code only, and organism-neutral: everything comes from a config file, and nothing is written
-here. It reads the genomes datastore directly (`genomes/v2/<Species>/<assembly>/<geneset>/`).
-`examples/schmidtea_mediterranea/` is a complete worked example.
+Code only, and organism-neutral: everything comes from a config file kept in your working
+folder, and nothing is written here. It reads the genomes datastore directly
+(`<genomes>/<Species>/<assembly>/<geneset>/`). `templates/` has starting points for the
+per-organism files (alias rules, source labels, ambiguous IDs).
+
+## Where this fits in MOOP
+
+<!-- The same table is in every MOOP tool repo; keep them in step. -->
+moop-pipeline builds each gene set (`organism.sqlite` and its files) and ships it to the site with copy2moop.
+
+| Repo | Needs moop-pipeline results | moop-pipeline uses its results | Run it |
+|---|---|---|---|
+| moop-oma | — | ✓ names (human orthologs) and GO terms | before the gene set is built |
+| **moop-rosettastone** (this repo) | **✓ gene sets, names, organism.sqlite (MOOP mode)** | **✓ crosswalk.sqlite, shipped by copy2moop** | **after all of an organism's gene sets are built** |
+| moop-expression | ✓ the built gene set | ✓ expression bundles, shipped by copy2moop | after the gene set is built |
+| moop-orgdb | ✓ features.tsv and the GO files | — (not shipped) | after the gene set is built |
+
+✓ = yes, — = no. moop-oma also calls moop-pipeline's `find_reference_genome.pl` (`MOOP_PIPELINE` in `oma.conf`).
+
+## Settings file
+
+Every script finds its settings the same way (as in every MOOP tool repo, `lib/conf.sh`):
+
+1. `-c FILE`, `--conf FILE` or `--conf=FILE` anywhere on the command line, else
+2. `./rosettastone.conf` in the folder you run from, else an error.
+
+The path used is printed as `config: <path>`. Start from `rosettastone.conf.example`.
 
 ```
 rosettastone/
-├── rosettastone.conf.example     copy to rosettastone.conf (git-ignored) and edit
+├── rosettastone.conf.example     copy to your working folder as rosettastone.conf and edit
+├── lib/conf.sh                   settings-file lookup (-c/--conf, else ./rosettastone.conf)
 ├── run_pipeline.sh               runs the pipeline for one species (--plan: show what it would do)
 ├── submit_slurm.sh               the same on SLURM: one array task per set
 ├── scripts/
@@ -37,8 +62,10 @@ rosettastone/
 │   └── alignments_to_track_gff3.py  SAM/PSL -> GFF3 match/match_part (step 06)
 ├── crosswalk/
 │   └── build_crosswalk.sh        mappings + aliases -> crosswalk.sqlite
-└── examples/
-    └── schmidtea_mediterranea/   rosettastone.conf + alias_rules.sh
+├── tools/
+│   └── make_old_id_aliases.py    alias table from an old-ID -> new-ID map of a renamed gene set
+├── templates/                    alias_rules.sh, sources.tsv, ambiguous_ids.json examples
+└── tests/conf_test.sh            checks the settings-file lookup
 ```
 
 ## How it runs
@@ -55,17 +82,19 @@ changed. Adding a gene set to the datastore and rerunning therefore aligns only 
 then rebuilds the combined tables and the crosswalk.
 
 ```bash
-cd config/rosettastone
-scripts/list_genesets.sh /n/sci/SCI-004223-SBGENOMES/genomes/v2/Schmidtea_mediterranea
-cp rosettastone.conf.example rosettastone.conf       # set SPECIES_DIR, REFERENCE_GENESETS, OUT_ROOT
-./run_pipeline.sh -c rosettastone.conf --plan        # what will be mapped onto what
-./submit_slurm.sh -c rosettastone.conf               # on SLURM (or ./run_pipeline.sh -c ... locally)
+RS=/path/to/moop-rosettastone        # this repository
+cd /path/to/my_work_folder           # settings + per-organism files live here
+$RS/scripts/list_genesets.sh /path/to/genomes/Schmidtea_mediterranea
+cp $RS/rosettastone.conf.example rosettastone.conf   # set SPECIES_DIR, REFERENCE_GENESETS, OUT_ROOT
+$RS/run_pipeline.sh --plan                # what will be mapped onto what
+$RS/submit_slurm.sh                       # on SLURM (or $RS/run_pipeline.sh locally)
+$RS/submit_slurm.sh -c other_species.conf # any other settings file
 ```
 
 Other species from the same config, overriding keys from the environment:
 
 ```bash
-SPECIES_DIR=$GENOMES/Danio_rerio REFERENCE_GENESETS=RS_2026_07 ./submit_slurm.sh -c rosettastone.conf
+SPECIES_DIR=$GENOMES/Danio_rerio REFERENCE_GENESETS=RS_2026_07 $RS/submit_slurm.sh
 ```
 
 `submit_slurm.sh` submits three jobs: step 01; an array with one task per set (steps 02, 02a
@@ -234,7 +263,7 @@ What changed:
   of references, where v2 had exactly two haplotypes. Placeholder genomes are detected. Hub
   names come from the config. Reference transcripts and genes are recognised from the gene
   models (`t2g.tsv`), not by an ID pattern. Transfer hubs, probe sets, fallback and alias
-  rules are all configured. The planarian-specific rules are in `examples/`.
+  rules are all configured. Organism-specific rules live with the settings, not here (`templates/alias_rules.sh.example`).
 - **Exons shared by two genes** (01). v2 de-duplicated exons on coordinates only, so a gene
   that shared an exon with another gene lost it: ~110 genes per haplotype in schMedS3. Now
   de-duplicated on the whole line.

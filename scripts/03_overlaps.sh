@@ -1,7 +1,7 @@
 #!/bin/bash
 # Step 03: find which reference genes each aligned sequence overlaps, and how well.
 #
-#   03_overlaps.sh -c rosettastone.conf [set ...]
+#   03_overlaps.sh [-c rosettastone.conf] [set ...]
 #
 # Reads  $OUT_DIR/refdb/<ref>/cds.gtf (transcript sets: their CDS against the reference's CDS,
 #        so UTRs never link two genes) and exons.gtf (probes) from step 01, alignments (02, 02a)

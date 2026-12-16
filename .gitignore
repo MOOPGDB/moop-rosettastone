@@ -1,6 +1,7 @@
 # Code only. The site's own config and anything a run writes stay out of git.
-# (examples/*/rosettastone.conf are tracked; only the top-level one is local.)
-/rosettastone.conf
+# Settings files belong in your working folder; these are here only in case one is made here.
+*.conf
+!*.conf.example
 *.conf.used
 slurm-*.out
 # outputs go to OUT_DIR, but in case OUT_DIR points in here:

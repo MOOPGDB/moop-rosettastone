@@ -1,0 +1,7 @@
+# Crosswalk source labels for one organism (crosswalk/write_crosswalk_meta.py; config key CROSSWALK_SOURCES).
+# source<TAB>label<TAB>ids -- ids only where the worked-out type is wrong (genes|transcripts|proteins|probes|other).
+source	label	ids
+MyRef_v1	Reference gene models (MyRef v1)	
+MyRef_v1_transcripts	Reference transcript models (MyRef v1)	
+my_ncbi_set	NCBI nucleotide records	
+my_probes	Microarray probes	probes

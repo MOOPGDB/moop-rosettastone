@@ -1,12 +1,12 @@
 #!/bin/bash
 # Build crosswalk.sqlite for MOOP from the RosettaStone pipeline outputs.
 #
-#   build_crosswalk.sh -c rosettastone.conf          # everything from the config
+#   build_crosswalk.sh [-c rosettastone.conf]          # everything from the config
 #   build_crosswalk.sh -o out.sqlite --organism Org --aliases aliases.txt \
 #       --ref NAME HUB MAPPINGS T2G [--ref ...] [--transfer-hub SET ...] [--probe-set SET ...]
 #
 # Inputs and output come from the config (-c) and/or options; options win.
-#   -c FILE              rosettastone.conf. Per reference in REFERENCES: hub from the config,
+#   -c, --conf FILE      rosettastone.conf (default: ./rosettastone.conf when no --ref is given). Per reference in REFERENCES: hub from the config,
 #                        $OUT_DIR/filtered/<ref>_mappings.txt and $OUT_DIR/refdb/<ref>/t2g.tsv.
 #                        Also TRANSFER_HUBS, the probe set names, $OUT_DIR/aliases/aliases.txt,
 #                        CROSSWALK_ORGANISM (default: the SPECIES_DIR folder name), CROSSWALK_OUT
@@ -64,7 +64,8 @@ declare -A ASMOF=()    # reference -> its MOOP assembly folder (config mode), fo
 usage() { sed -n '2,/^set -/p' "$0" | sed '$d; s/^# \{0,1\}//' >&2; exit 2; }
 while [ $# -gt 0 ]; do
     case $1 in
-        -c) CONF=$2; shift 2 ;;
+        -c|--conf) [ $# -ge 2 ] || die "$1 needs a file name"; CONF=$2; shift 2 ;;
+        --conf=*) CONF=${1#--conf=}; shift ;;
         -o|--out) out=$2; shift 2 ;;
         --organism) org=$2; shift 2 ;;
         --ref) [ $# -ge 5 ] || die "--ref needs NAME HUB MAPPINGS T2G"
@@ -82,6 +83,10 @@ while [ $# -gt 0 ]; do
         *) echo "unknown argument: $1" >&2; usage ;;
     esac
 done
+
+# settings: -c/--conf FILE; with no file and no --ref, ./rosettastone.conf (the same lookup as the other scripts)
+if [ -z "$CONF" ] && [ ${#CLI_REFS[@]} -eq 0 ]; then find_conf rosettastone.conf
+elif [ -n "$CONF" ]; then find_conf rosettastone.conf -c "$CONF"; fi
 
 # references: name|hub|mappings|t2g
 REFS=("${CLI_REFS[@]}")

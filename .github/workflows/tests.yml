@@ -1,0 +1,24 @@
+name: tests
+on:
+  push:
+  pull_request:
+jobs:
+  syntax:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Shell syntax
+        run: for f in *.sh lib/*.sh scripts/*.sh crosswalk/*.sh tests/*.sh templates/*.sh.example; do bash -n "$f"; done
+      - name: Perl syntax
+        run: for f in scripts/*.pl; do perl -c "$f"; done
+      - name: Python syntax
+        run: python3 -m py_compile scripts/*.py crosswalk/*.py tools/*.py
+      - name: Settings lookup (lib/conf.sh)
+        run: bash tests/conf_test.sh
+      - name: Scripts find their settings the same way
+        run: |
+          set -e
+          ./run_pipeline.sh -h >/dev/null 2>&1
+          ! ./run_pipeline.sh --plan 2>err.txt; grep -q 'no settings file' err.txt
+          ! ./submit_slurm.sh --dry-run 2>err.txt; grep -q 'no settings file' err.txt
+          ! bash scripts/04_filter_mappings.sh 2>err.txt; grep -q 'no settings file' err.txt

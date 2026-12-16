@@ -1,7 +1,7 @@
 #!/bin/bash
 # Step 01: prepare each reference genome in REFERENCES.
 #
-#   01_prepare_reference.sh -c rosettastone.conf
+#   01_prepare_reference.sh [-c rosettastone.conf]
 #
 # Writes, per reference, $OUT_DIR/refdb/<ref>/
 #   genome.fa       genome, uncompressed (for pblat); a symlink when the input is not gzipped
