@@ -125,7 +125,7 @@ stops with that message.
 
 | Key | What |
 |---|---|
-| `SPECIES_DIR` | the species folder in the datastore, or a MOOP build folder (`build_and_load_db/v2/data/<Species>`; see MOOP mode below) |
+| `SPECIES_DIR` | the species folder in the datastore, or a MOOP build data folder (`<moop data>/<Species>`; see MOOP mode below) |
 | `REFERENCE_GENESETS` | reference gene sets, `assembly/geneset` or just `geneset`. Empty = the only active gene set on a real genome. |
 | `REFERENCE_HUBS` | `geneset=hub ...`: the name MOOP's crosswalk config uses for a reference (default: gene set name) |
 | `REFERENCE_TRANSCRIPT_SOURCES` | `geneset=name ...`: the source name for a reference's own transcripts (default: `<gene set>_transcripts`) |

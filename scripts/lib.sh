@@ -35,7 +35,7 @@ read_config() {
 # Layout: SPECIES_DIR/<assembly>/genome.fa and SPECIES_DIR/<assembly>/<geneset>/ with
 # metadata.yaml, genes.gtf or genes.gff, transcript.nt.fa and transcript2gene.txt.
 #
-# MOOP mode: SPECIES_DIR may instead be a MOOP build folder (build_and_load_db/v2/data/<Species>,
+# MOOP mode: SPECIES_DIR may instead be a MOOP build data folder (<moop data>/<Species>,
 # recognised by its organism.sqlite). Then every <assembly>/<geneset>/ holding transcript.nt.fa
 # and gene models is a gene set (all of them loaded, so all "active"), the folder names are
 # MOOP's own assembly and gene set names, and transcript->gene pairs are read from

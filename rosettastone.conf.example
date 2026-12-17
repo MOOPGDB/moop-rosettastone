@@ -13,7 +13,7 @@
 #   scripts/list_genesets.sh <SPECIES_DIR>
 SPECIES_DIR=/path/to/genomes/My_species
 # Gene set(s) to map onto: "<assembly>/<geneset>" or just "<geneset>", space-separated.
-# SPECIES_DIR may also be a MOOP build folder (build_and_load_db/v2/data/<Species>): then gene sets,
+# SPECIES_DIR may also be a MOOP build data folder (<moop data>/<Species>): then gene sets,
 # names and transcript->gene pairs come from MOOP itself, every hub/source is named after its MOOP
 # gene set (REFERENCE_HUBS / REFERENCE_TRANSCRIPT_SOURCES are refused), and the crosswalk is
 # checked against organism.sqlite before it replaces the old one. Recommended.

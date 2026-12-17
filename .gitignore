@@ -15,3 +15,6 @@ aliases/
 *.sqlite
 *.mapping
 .crosswalk_work.*
+# Python bytecode
+__pycache__/
+*.pyc
