@@ -6,8 +6,8 @@ abstract: >-
   Maps a species' gene sets and other sequence sets (transcriptome
   assemblies, ESTs, older gene models, microarray probes) onto the gene
   models of one or more reference genomes, and builds MOOP's crosswalk so a
-  search for any of those IDs finds the gene. Part of MOOP, the
-  Multi-Organism Omics Platform.
+  search for any of those IDs finds the gene. Part of MOOP (Many
+  Organisms One Platform).
 authors:
   - given-names: "Sofia M. C."
     family-names: Robb
